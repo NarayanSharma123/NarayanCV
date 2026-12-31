@@ -11,17 +11,18 @@ import WhyChooseUs from "./WhyChooseUs";
 import CTA from "./CTA";
 
 const Home = () => {
+  const resumeId = localStorage.getItem("resumeId");
   return (
     <>
       <Navbar />
 
       <main>
-        <Hero />
+        <Hero resumeId={resumeId} />
         <Features />
-        <About />
+        <About resumeId={resumeId} />
         <HowItWorks />
         <WhyChooseUs />
-        <CTA />
+        <CTA resumeId={resumeId} />
       </main>
 
       <Footer />

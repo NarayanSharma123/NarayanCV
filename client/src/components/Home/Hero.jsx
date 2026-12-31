@@ -1,6 +1,6 @@
 import React from "react";
 
-const Hero = () => {
+const Hero = ({ resumeId }) => {
   return (
     <section className="overflow-hidden bg-gradient-to-b from-indigo-50/70 to-white">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 md:grid-cols-2 lg:px-8 lg:py-28">
@@ -21,10 +21,10 @@ const Hero = () => {
 
           <div className="mt-9 flex flex-wrap gap-4">
             <a
-              href="/create-resume"
+              href={resumeId ? `/resume-preview/${resumeId}` : "/create-resume"}
               className="rounded-xl bg-indigo-600 px-7 py-3.5 font-semibold text-white shadow-lg shadow-indigo-200 transition hover:-translate-y-1 hover:bg-indigo-700"
             >
-              Create My Resume →
+              {resumeId ? "View My Resume →" : "Create My Resume →"}
             </a>
 
             <a

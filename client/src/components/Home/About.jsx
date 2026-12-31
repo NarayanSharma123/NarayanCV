@@ -1,6 +1,6 @@
 import React from "react";
 
-const About = () => {
+const About = ({ resumeId }) => {
   return (
     <section id="about" className="bg-gray-50 py-20 lg:py-28">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 lg:grid-cols-2 lg:px-8">
@@ -50,10 +50,11 @@ const About = () => {
           </p>
 
           <a
-            href="/create-resume"
+            href={resumeId ? `/resume-preview/${resumeId}` : "/create-resume"}
             className="mt-8 inline-flex items-center gap-2 font-bold text-indigo-600 hover:text-indigo-700"
           >
-            Create Your Resume <span>→</span>
+            {resumeId ? "View Your Resume" : "Create Your Resume"}{" "}
+            <span>→</span>
           </a>
         </div>
       </div>

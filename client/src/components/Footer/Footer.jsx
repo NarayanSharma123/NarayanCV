@@ -1,6 +1,8 @@
 import React from "react";
 
 const Footer = () => {
+  const resumeId = localStorage.getItem("resumeId");
+
   return (
     <footer className="border-t border-gray-100 bg-gray-50">
       <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
@@ -36,14 +38,31 @@ const Footer = () => {
           <div>
             <h3 className="font-bold text-gray-900">Our Tools</h3>
             <div className="mt-5 flex flex-col gap-3 text-sm text-gray-500">
-              <a href="/create-resume" className="hover:text-indigo-600">
-                Resume Builder
+              <a
+                href={
+                  resumeId ? `/resume-preview/${resumeId}` : "/create-resume"
+                }
+                className="hover:text-indigo-600"
+              >
+                {resumeId ? "View Resume" : "Create Resume"}
               </a>
-              <a href="/create-resume" className="hover:text-indigo-600">
-                PDF Resume
+
+              <a
+                href={
+                  resumeId ? `/resume-preview/${resumeId}` : "/create-resume"
+                }
+                className="hover:text-indigo-600"
+              >
+                {resumeId ? "View PDF Resume" : "Create PDF Resume"}
               </a>
-              <a href="/create-resume" className="hover:text-indigo-600">
-                Print Resume
+
+              <a
+                href={
+                  resumeId ? `/resume-preview/${resumeId}` : "/create-resume"
+                }
+                className="hover:text-indigo-600"
+              >
+                {resumeId ? "View & Print Resume" : "Create & Print Resume"}
               </a>
             </div>
           </div>

@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import "./ResumeTemplate.css";
 import axios from "axios";
-import html2pdf from "html2pdf.js";
+import { MdOutlineArrowOutward } from "react-icons/md";
+import { toCanvas } from "html-to-image";
+import jsPDF from "jspdf";
 
 const hasText = (value) => typeof value === "string" && value.trim().length > 0;
 
@@ -25,6 +28,7 @@ const ResumeTemplate = () => {
   const [resumeData, setResumeData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [downloading, setDownloading] = useState(false);
 
   const resumeRef = useRef(null);
 
@@ -72,111 +76,11 @@ const ResumeTemplate = () => {
     navigate(`/edit-resume/${id}`);
   };
 
-  // Download PDF
-  const handleDownload = async () => {
-    if (!resumeRef.current || !data) return;
-
-    const options = {
-      margin: [10, 10, 10, 10],
-      filename: `${data.personal?.name || "Resume"}.pdf`,
-      image: {
-        type: "jpeg",
-        quality: 0.98,
-      },
-      html2canvas: {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: "#ffffff",
-      },
-      jsPDF: {
-        unit: "mm",
-        format: "a4",
-        orientation: "portrait",
-      },
-      pagebreak: {
-        mode: ["css", "legacy"],
-      },
-    };
-
-    await html2pdf().set(options).from(resumeRef.current).save();
-  };
-
   // Print Resume
   const handlePrint = () => {
     if (!resumeRef.current || !data) return;
 
-    const printWindow = window.open("", "_blank");
-
-    if (!printWindow) {
-      alert("Please allow pop-ups to print your resume.");
-      return;
-    }
-
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>${data.personal?.name || "Resume"}</title>
-
-          <style>
-            * {
-              box-sizing: border-box;
-            }
-
-            body {
-              margin: 0;
-              padding: 12mm;
-              color: #1f2937;
-              background: #ffffff;
-              font-family: Arial, Helvetica, sans-serif;
-            }
-
-            .resume-print {
-              width: 100%;
-              max-width: 850px;
-              margin: auto;
-            }
-
-            section {
-              page-break-inside: auto;
-            }
-
-            .resume-entry {
-              break-inside: avoid;
-              page-break-inside: avoid;
-            }
-
-            a {
-              color: #1f2937;
-              text-decoration: none;
-              overflow-wrap: anywhere;
-            }
-
-            @page {
-              size: A4;
-              margin: 12mm;
-            }
-          </style>
-        </head>
-
-        <body>
-          <div class="resume-print">
-            ${resumeRef.current.innerHTML}
-          </div>
-
-          <script>
-            window.onload = function() {
-              setTimeout(function() {
-                window.print();
-                window.close();
-              }, 500);
-            };
-          </script>
-        </body>
-      </html>
-    `);
-
-    printWindow.document.close();
+    window.print();
   };
 
   // Loading State
@@ -241,7 +145,7 @@ const ResumeTemplate = () => {
   );
 
   return (
-    <main className="min-h-screen bg-gray-100 px-4 py-8 sm:px-6 lg:px-8">
+    <main className="resume-page min-h-screen bg-gray-100 px-4 py-8 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="mx-auto mb-8 flex max-w-7xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -271,16 +175,6 @@ const ResumeTemplate = () => {
           >
             <span>🖨</span>
             Print Resume
-          </button>
-
-          {/* Download Button */}
-          <button
-            type="button"
-            onClick={handleDownload}
-            className="flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
-          >
-            <span>↓</span>
-            Download PDF
           </button>
         </div>
       </div>
@@ -312,11 +206,11 @@ const ResumeTemplate = () => {
               {hasText(data.personal?.email) && (
                 <span>{data.personal.email}</span>
               )}
-
+              |
               {hasText(data.personal?.phone) && (
                 <span>{data.personal.phone}</span>
               )}
-
+              |
               {hasText(data.personal?.address) && (
                 <span>{data.personal.address}</span>
               )}
@@ -441,9 +335,9 @@ const ResumeTemplate = () => {
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 block break-all text-sm text-blue-500 hover:underline"
+                      className="mt-2 block break-all text-sm text-blue-500 underline flex items-center"
                     >
-                      {item.link}
+                      {item.link} <MdOutlineArrowOutward />
                     </a>
                   )}
                 </div>
@@ -499,7 +393,14 @@ const ResumeTemplate = () => {
                 <p key={index} className="mb-2 break-all text-sm">
                   {hasText(item.label) && <strong>{item.label}: </strong>}
 
-                  {hasText(item.url) && <a href={item.url}>{item.url}</a>}
+                  {hasText(item.url) && (
+                    <a
+                      href={item.url}
+                      className="text-blue-500 flex items-center underline"
+                    >
+                      {item.url} <MdOutlineArrowOutward />
+                    </a>
+                  )}
                 </p>
               ))}
             </Section>
